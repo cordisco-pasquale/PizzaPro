@@ -9,3 +9,6 @@ PizzaPro è un sistema gestionale completo sviluppato in Django per pizzerie e r
 * **Flusso Ordini:** Creazione e tracciamento dello stato degli ordini, dalla presa in carico fino al completamento.
 * **Gestione Magazzino:** Tracciamento degli ingredienti, quantità disponibili, costi e livelli minimi di giacenza.
 * **Sistema KDS:** Predisposizione per l'invio e la gestione delle comande in cucina.
+
+Per poter installare i requisiti necessari:
+- pip install -r requirements.txt
