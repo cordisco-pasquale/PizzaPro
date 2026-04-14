@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Menu - Prodotti{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Prodotti</h4>
+        <small class="text-muted">Gestione menu</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'menu:categorie_lista' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-grid me-1"></i> Categorie
+        </a>
+        <a href="{% url 'menu:prodotto_aggiungi' %}" class="btn btn-danger">
+            <i class="bi bi-plus-lg me-1"></i> Nuovo prodotto
+        </a>
+    </div>
+</div>
+
+<!-- Filtri -->
+<form method="get" class="row g-2 mb-4">
+    <div class="col-12 col-md-5">
+        <div class="input-group">
+            <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" name="q" class="form-control border-start-0" placeholder="Cerca prodotto…" value="{{ q }}">
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <select name="categoria" class="form-select">
+            <option value="">Tutte le categorie</option>
+            {% for cat in categorie %}
+            <option value="{{ cat.pk }}" {% if categoria_id == cat.pk|stringformat:"s" %}selected{% endif %}>{{ cat.nome }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">Filtra</button>
+        {% if q or categoria_id %}
+        <a href="{% url 'menu:prodotti_lista' %}" class="btn btn-link text-muted">Azzera</a>
+        {% endif %}
+    </div>
+</form>
+
+{% if prodotti %}
+<div class="row g-3">
+    {% for prodotto in prodotti %}
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <!-- Header prodotto -->
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                            <span class="fw-bold fs-6">{{ prodotto.nome }}</span>
+                            {% if prodotto.categoria %}
+                            <span class="badge bg-secondary">
+                                <i class="bi {{ prodotto.categoria.icona }} me-1"></i>{{ prodotto.categoria.nome }}
+                            </span>
+                            {% endif %}
+                            <!-- Stato -->
+                            {% if prodotto.stato == 'disponibile' %}
+                            <span class="badge bg-success">Disponibile</span>
+                            {% elif prodotto.stato == 'esaurito' %}
+                            <span class="badge bg-warning text-dark">Esaurito</span>
+                            {% else %}
+                            <span class="badge bg-danger">Non disponibile</span>
+                            {% endif %}
+                            <!-- KDS -->
+                            {% if not prodotto.send_to_kds %}
+                            <span class="badge bg-info text-white">
+                                <i class="bi bi-display me-1"></i>No KDS
+                            </span>
+                            {% endif %}
+                        </div>
+                        {% if prodotto.descrizione %}
+                        <small class="text-muted">{{ prodotto.descrizione }}</small>
+                        {% endif %}
+                    </div>
+                    <div class="text-end d-flex flex-column align-items-end gap-1">
+                        <span class="fw-bold text-dark">€ {{ prodotto.prezzo_base }}</span>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'menu:prodotto_modifica' prodotto.pk %}" class="btn btn-sm btn-outline-primary" title="Modifica">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'menu:prodotto_elimina' prodotto.pk %}" class="btn btn-sm btn-outline-danger" title="Elimina">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+    <i class="bi bi-egg-fried fs-1 d-block mb-2"></i>
+    Nessun prodotto trovato.
+    <a href="{% url 'menu:prodotto_aggiungi' %}">Aggiungine uno.</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,58 @@
+<div class="kds-card {% if ordine.stato_kds == 'pronto' %}pronto{% endif %}">
+
+    <div class="kds-card-header">
+        <div class="kds-order-label">
+            {% if ordine.tipo == 'tavolo' and ordine.tavolo %}
+                <i class="bi bi-table"></i> Tavolo {{ ordine.tavolo.numero }}
+            {% elif ordine.tipo == 'asporto' %}
+                <i class="bi bi-bag"></i> Asporto
+            {% else %}
+                <i class="bi bi-shop"></i> Banco
+            {% endif %}
+            &nbsp;·&nbsp;
+            <small style="font-size:.8rem;font-weight:400;color:#aaa">#{{ ordine.pk }}</small>
+        </div>
+        <div class="kds-time">
+            {{ ordine.creato_il|date:"H:i" }}
+            &nbsp;
+            <span class="kds-elapsed"
+                  data-creato="{{ ordine.creato_il|date:'c' }}">
+            </span>
+        </div>
+    </div>
+
+    <div class="kds-items">
+        {% for riga in ordine.righe.all %}
+        {% if riga.prodotto.send_to_kds %}
+        <div class="kds-item">
+            <span class="qty">{{ riga.quantita }}×</span>
+            <span class="nome">{{ riga.prodotto.nome }}</span>
+        </div>
+        {% if riga.extras.all %}
+        <div class="kds-item-extras">
+            {% for e in riga.extras.all %}+ {{ e.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        </div>
+        {% endif %}
+        {% endif %}
+        {% endfor %}
+    </div>
+
+    <div class="kds-card-footer">
+        {% if ordine.stato_kds == 'in_preparazione' %}
+        <form method="post" action="{% url 'ordini:kds_pronto' ordine.pk %}" style="flex:1">
+            {% csrf_token %}
+            <button type="submit" class="btn-kds-pronto w-100">
+                <i class="bi bi-check-lg me-1"></i> Pronto
+            </button>
+        </form>
+        {% else %}
+        <form method="post" action="{% url 'ordini:kds_ripristina' ordine.pk %}" style="flex:1">
+            {% csrf_token %}
+            <button type="submit" class="btn-kds-pronto w-100" style="background:#27ae60">
+                <i class="bi bi-check-circle-fill me-1"></i> Pronto — clicca per ripristinare
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+</div>

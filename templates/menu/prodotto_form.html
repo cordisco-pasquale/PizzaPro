@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titolo }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-7 col-lg-5">
+
+        <div class="d-flex align-items-center mb-4">
+            <a href="{% url 'menu:prodotti_lista' %}" class="btn btn-sm btn-outline-secondary me-3">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <h4 class="fw-bold mb-0">{{ titolo }}</h4>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.nome.label }}</label>
+                        {{ form.nome }}
+                        {% if form.nome.errors %}<div class="text-danger small mt-1">{{ form.nome.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.categoria.label }}</label>
+                        {{ form.categoria }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.descrizione.label }}</label>
+                        {{ form.descrizione }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.prezzo_base.label }} (€)</label>
+                        {{ form.prezzo_base }}
+                        {% if form.prezzo_base.errors %}<div class="text-danger small mt-1">{{ form.prezzo_base.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.stato.label }}</label>
+                        {{ form.stato }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.ordine.label }}</label>
+                        {{ form.ordine }}
+                        <div class="form-text">Ordine di visualizzazione nella lista</div>
+                    </div>
+
+                    <div class="mb-3 d-flex gap-4">
+                        <div class="form-check">
+                            {{ form.send_to_kds }}
+                            <label class="form-check-label fw-semibold" for="{{ form.send_to_kds.id_for_label }}">
+                                {{ form.send_to_kds.label }}
+                            </label>
+                            <div class="form-text">Deseleziona per coperto/articoli non cucina</div>
+                        </div>
+                        <div class="form-check">
+                            {{ form.attivo }}
+                            <label class="form-check-label fw-semibold" for="{{ form.attivo.id_for_label }}">
+                                {{ form.attivo.label }}
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-check-lg me-1"></i> Salva
+                        </button>
+                        <a href="{% url 'menu:prodotti_lista' %}" class="btn btn-outline-secondary">Annulla</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

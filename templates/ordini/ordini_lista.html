@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Comande{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item active">Comande</li>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ordine-card {
+        border-radius: 14px;
+        border: 2px solid #e0e0e0;
+        transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .ordine-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .tipo-badge-tavolo  { background: #dbeafe; color: #1d4ed8; }
+    .tipo-badge-banco   { background: #fef9c3; color: #92400e; }
+    .tipo-badge-asporto { background: #dcfce7; color: #166534; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Comande aperte</h4>
+        <small class="text-muted">{{ ordini.count }} ordine/i in corso</small>
+    </div>
+    <div class="d-flex gap-2">
+        <form method="post" action="{% url 'ordini:cassa_banco' %}">
+            {% csrf_token %}
+            <input type="hidden" name="tipo" value="banco">
+            <button type="submit" class="btn btn-warning">
+                <i class="bi bi-shop me-1"></i> Nuovo banco
+            </button>
+        </form>
+        <form method="post" action="{% url 'ordini:cassa_banco' %}">
+            {% csrf_token %}
+            <input type="hidden" name="tipo" value="asporto">
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-bag me-1"></i> Nuovo asporto
+            </button>
+        </form>
+        <a href="{% url 'tavoli:tavoli_lista' %}" class="btn btn-danger">
+            <i class="bi bi-table me-1"></i> Tavoli
+        </a>
+    </div>
+</div>
+
+{% if ordini %}
+<div class="row g-3">
+    {% for ordine in ordini %}
+    <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+        <div class="ordine-card bg-white p-3 h-100 d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="badge rounded-pill tipo-badge-{{ ordine.tipo }} fw-semibold px-3 py-2">
+                    <i class="bi bi-{% if ordine.tipo == 'tavolo' %}table{% elif ordine.tipo == 'asporto' %}bag{% else %}shop{% endif %} me-1"></i>
+                    {% if ordine.tipo == 'tavolo' and ordine.tavolo %}
+                        Tavolo {{ ordine.tavolo.numero }}
+                    {% else %}
+                        {{ ordine.get_tipo_display }}
+                    {% endif %}
+                </span>
+                <small class="text-muted">{{ ordine.creato_il|date:"H:i" }}</small>
+            </div>
+
+            <div class="flex-grow-1">
+                {% if ordine.righe.count %}
+                <ul class="list-unstyled small mb-0">
+                    {% for riga in ordine.righe.all|slice:":5" %}
+                    <li class="d-flex justify-content-between py-1 border-bottom">
+                                <span>{{ riga.quantita }}× {{ riga.prodotto.nome }}</span>
+                        <span class="fw-semibold">€ {{ riga.subtotale }}</span>
+                    </li>
+                    {% endfor %}
+                    {% if ordine.righe.count > 5 %}
+                    <li class="small text-muted pt-1">… altri {{ ordine.righe.count|add:"-5" }} articoli</li>
+                    {% endif %}
+                </ul>
+                {% else %}
+                <p class="text-muted small mb-0">Nessun articolo</p>
+                {% endif %}
+            </div>
+
+            <!-- Badge stato KDS -->
+            {% if ordine.stato_kds == 'in_preparazione' %}
+            <div class="d-flex align-items-center gap-1 small text-warning mt-2">
+                <i class="bi bi-fire"></i> In preparazione
+            </div>
+            {% elif ordine.stato_kds == 'pronto' %}
+            <div class="d-flex align-items-center gap-1 small text-success mt-2">
+                <i class="bi bi-check-circle-fill"></i> Pronto
+            </div>
+            {% endif %}
+
+            <div class="mt-2 pt-2 border-top">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                    <strong>€ {{ ordine.totale }}</strong>
+                    <div class="d-flex gap-1">
+                        <a href="{% url 'ordini:cassa' ordine.pk %}" class="btn btn-sm btn-outline-danger" title="Modifica">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+                        <form method="post" action="{% url 'ordini:chiudi_ordine' ordine.pk %}" style="display:inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Chiudere e incassare € {{ ordine.totale }}?')"
+                                    title="Chiudi e incassa">
+                                <i class="bi bi-cash-coin"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+    <i class="bi bi-receipt fs-1 d-block mb-3"></i>
+    <p class="mb-3">Nessuna comanda aperta.</p>
+    <a href="{% url 'tavoli:tavoli_lista' %}" class="btn btn-danger me-2">
+        <i class="bi bi-table me-1"></i> Apri da tavolo
+    </a>
+</div>
+{% endif %}
+{% endblock %}

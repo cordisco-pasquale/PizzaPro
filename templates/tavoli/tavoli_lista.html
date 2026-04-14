@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Tavoli{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item active">Tavoli</li>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tavolo-card {
+        cursor: pointer;
+        border-radius: 16px;
+        border: 3px solid transparent;
+        transition: transform 0.15s, box-shadow 0.15s;
+        user-select: none;
+        min-height: 140px;
+        position: relative;
+    }
+    .tavolo-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 28px rgba(0,0,0,0.15) !important;
+    }
+    .tavolo-card.stato-libero      { background: #d1fae5; border-color: #10b981; }
+    .tavolo-card.stato-occupato    { background: #fee2e2; border-color: #ef4444; }
+    .tavolo-card.stato-prenotato   { background: #fef9c3; border-color: #f59e0b; }
+    .tavolo-card.stato-non_disponibile { background: #f3f4f6; border-color: #9ca3af; }
+
+    .tavolo-numero {
+        font-size: 2.2rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+    .tavolo-stato-dot {
+        width: 10px; height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    .dot-libero           { background: #10b981; }
+    .dot-occupato         { background: #ef4444; }
+    .dot-prenotato        { background: #f59e0b; }
+    .dot-non_disponibile  { background: #9ca3af; }
+
+    .tavolo-actions {
+        position: absolute;
+        top: 8px; right: 8px;
+        display: flex;
+        gap: 4px;
+        opacity: 0;
+        transition: opacity 0.15s;
+    }
+    .tavolo-card:hover .tavolo-actions { opacity: 1; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Tavoli</h4>
+        <small class="text-muted">Clicca su un tavolo per aprire l'ordine</small>
+    </div>
+    <a href="{% url 'tavoli:tavolo_aggiungi' %}" class="btn btn-danger">
+        <i class="bi bi-plus-lg me-1"></i> Nuovo tavolo
+    </a>
+</div>
+
+<!-- Legenda + contatori -->
+<div class="d-flex flex-wrap gap-3 mb-4 align-items-center">
+    <span class="d-flex align-items-center gap-1">
+        <span class="tavolo-stato-dot dot-libero"></span>
+        <span class="small text-muted">Liberi <strong>{{ liberi }}</strong></span>
+    </span>
+    <span class="d-flex align-items-center gap-1">
+        <span class="tavolo-stato-dot dot-occupato"></span>
+        <span class="small text-muted">Occupati <strong>{{ occupati }}</strong></span>
+    </span>
+    <span class="d-flex align-items-center gap-1">
+        <span class="tavolo-stato-dot dot-prenotato"></span>
+        <span class="small text-muted">Prenotati <strong>{{ prenotati }}</strong></span>
+    </span>
+    <span class="d-flex align-items-center gap-1">
+        <span class="tavolo-stato-dot dot-non_disponibile"></span>
+        <span class="small text-muted">Non disp. <strong>{{ non_disponibili }}</strong></span>
+    </span>
+    <span class="ms-auto small text-muted">Totale: <strong>{{ totale }}</strong></span>
+</div>
+
+{% if tavoli %}
+<div class="row g-3">
+    {% for tavolo in tavoli %}
+    <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+        <div class="tavolo-card shadow-sm p-3 d-flex flex-column justify-content-between stato-{{ tavolo.stato }}"
+             onclick="apriOrdine({{ tavolo.pk }})" title="Apri ordine tavolo {{ tavolo.numero }}">
+
+            <!-- Pulsanti modifica/elimina (visibili solo su hover) -->
+            <div class="tavolo-actions">
+                <a href="{% url 'tavoli:tavolo_modifica' tavolo.pk %}"
+                   class="btn btn-sm btn-light border shadow-sm"
+                   title="Modifica" onclick="event.stopPropagation()">
+                    <i class="bi bi-pencil"></i>
+                </a>
+                <a href="{% url 'tavoli:tavolo_elimina' tavolo.pk %}"
+                   class="btn btn-sm btn-light border shadow-sm"
+                   title="Elimina" onclick="event.stopPropagation()">
+                    <i class="bi bi-trash text-danger"></i>
+                </a>
+            </div>
+
+            <!-- Numero tavolo -->
+            <div class="tavolo-numero text-center mt-2">{{ tavolo.numero }}</div>
+
+            <!-- Posti e stato -->
+            <div class="text-center mt-2">
+                <div class="small text-muted">
+                    <i class="bi bi-people"></i> {{ tavolo.posti }}
+                </div>
+                <div class="mt-1 d-flex align-items-center justify-content-center gap-1">
+                    <span class="tavolo-stato-dot dot-{{ tavolo.stato }}"></span>
+                    <span class="small fw-semibold">{{ tavolo.get_stato_display }}</span>
+                </div>
+                {% if tavolo.note %}
+                <div class="small text-muted text-truncate mt-1" title="{{ tavolo.note }}">{{ tavolo.note }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+    <i class="bi bi-table fs-1 d-block mb-2"></i>
+    Nessun tavolo trovato.
+    <a href="{% url 'tavoli:tavolo_aggiungi' %}">Aggiungine uno.</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function apriOrdine(tavoloId) {
+    window.location.href = `/ordini/tavolo/${tavoloId}/`;
+}
+</script>
+{% endblock %}

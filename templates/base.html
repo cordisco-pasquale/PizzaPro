@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PizzaPro{% endblock %} | PizzaPro</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-width: 250px;
+            --pizza-red: #c0392b;
+            --pizza-dark: #1a1a2e;
+            --pizza-accent: #e74c3c;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* ── Sidebar ── */
+        #sidebar {
+            width: var(--sidebar-width);
+            min-height: 100vh;
+            background: var(--pizza-dark);
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 1000;
+            transition: width 0.25s ease;
+            overflow-x: hidden;
+        }
+
+        #sidebar.collapsed { width: 60px; }
+
+        .sidebar-brand {
+            background: var(--pizza-accent);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-brand .brand-text { white-space: nowrap; font-weight: 800; letter-spacing: 0.05em; }
+        .sidebar-brand .brand-text span { color: #7b1510; }
+
+        .sidebar-nav { padding: 1rem 0; }
+
+        .nav-section-title {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 0.5rem 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 1rem;
+            color: rgba(255,255,255,0.75);
+            text-decoration: none;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            border-left-color: var(--pizza-accent);
+        }
+
+        .sidebar-link i { font-size: 1.1rem; min-width: 20px; }
+        .sidebar-link .link-text { overflow: hidden; }
+
+        /* ── Main content ── */
+        #main-content {
+            margin-left: var(--sidebar-width);
+            transition: margin-left 0.25s ease;
+        }
+
+        #sidebar.collapsed ~ #main-content { margin-left: 60px; }
+
+        /* ── Topbar ── */
+        .topbar {
+            background: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* ── Cards ── */
+        .stat-card {
+            border: none;
+            border-radius: 12px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        .stat-icon {
+            width: 52px; height: 52px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        /* ── Badge scorte ── */
+        .badge-stock-ok { background-color: #198754; }
+        .badge-stock-warn { background-color: #fd7e14; }
+        .badge-stock-danger { background-color: #dc3545; }
+
+        /* ── Progress bar scorte ── */
+        .stock-bar { height: 6px; border-radius: 3px; }
+
+        /* ── Alerts ── */
+        .alert { border-radius: 10px; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ════════════════ SIDEBAR ════════════════ -->
+<nav id="sidebar">
+    <a href="{% url 'dashboard' %}" class="sidebar-brand">
+        <i class="bi bi-fire fs-4"></i>
+        <span class="brand-text">Pizza<span>Pro</span></span>
+    </a>
+
+    <div class="sidebar-nav">
+        <!-- Dashboard -->
+        <a href="{% url 'dashboard' %}"
+           class="sidebar-link {% if sezione_attiva == 'dashboard' %}active{% endif %}">
+            <i class="bi bi-speedometer2"></i>
+            <span class="link-text">Dashboard</span>
+        </a>
+
+        <!-- Magazzino -->
+        <div class="nav-section-title mt-2">Magazzino</div>
+        <a href="{% url 'magazzino:ingredienti_lista' %}"
+           class="sidebar-link {% if sezione_attiva == 'magazzino' %}active{% endif %}">
+            <i class="bi bi-box-seam"></i>
+            <span class="link-text">Ingredienti</span>
+        </a>
+
+        <!-- Menu -->
+        <div class="nav-section-title mt-2">Menu</div>
+        <a href="{% url 'menu:prodotti_lista' %}"
+           class="sidebar-link {% if sezione_attiva == 'menu' %}active{% endif %}">
+            <i class="bi bi-egg-fried"></i>
+            <span class="link-text">Prodotti</span>
+        </a>
+        <a href="{% url 'menu:categorie_lista' %}"
+           class="sidebar-link {% if sezione_attiva == 'menu_categorie' %}active{% endif %}">
+            <i class="bi bi-grid"></i>
+            <span class="link-text">Categorie</span>
+        </a>
+        <a href="{% url 'menu:extra_lista' %}"
+           class="sidebar-link {% if sezione_attiva == 'menu_extra' %}active{% endif %}">
+            <i class="bi bi-plus-circle"></i>
+            <span class="link-text">Extra ingredienti</span>
+        </a>
+
+        <!-- Tavoli -->
+        <div class="nav-section-title mt-2">Sala</div>
+        <a href="{% url 'tavoli:tavoli_lista' %}"
+           class="sidebar-link {% if sezione_attiva == 'tavoli' %}active{% endif %}">
+            <i class="bi bi-table"></i>
+            <span class="link-text">Tavoli</span>
+        </a>
+
+        <!-- Ordini -->
+        <div class="nav-section-title mt-2">Ordini</div>
+        <a href="{% url 'ordini:ordini_lista' %}"
+           class="sidebar-link {% if sezione_attiva == 'ordini' %}active{% endif %}">
+            <i class="bi bi-receipt"></i>
+            <span class="link-text">Comande</span>
+        </a>
+        <a href="{% url 'ordini:kds' %}"
+           class="sidebar-link {% if sezione_attiva == 'kds' %}active{% endif %}"
+           target="_blank">
+            <i class="bi bi-display"></i>
+            <span class="link-text">KDS Cucina</span>
+        </a>
+
+        <!-- Prossimi moduli (placeholder) -->
+        <div class="nav-section-title mt-2">Prossimamente</div>
+        <a href="#" class="sidebar-link text-muted opacity-50">
+            <i class="bi bi-people"></i>
+            <span class="link-text">Clienti</span>
+        </a>
+        <a href="#" class="sidebar-link text-muted opacity-50">
+            <i class="bi bi-bar-chart-line"></i>
+            <span class="link-text">Report</span>
+        </a>
+
+        <!-- Admin -->
+        <div class="nav-section-title mt-2">Sistema</div>
+        <a href="/admin/" class="sidebar-link">
+            <i class="bi bi-gear"></i>
+            <span class="link-text">Admin</span>
+        </a>
+    </div>
+</nav>
+
+<!-- ════════════════ MAIN ════════════════ -->
+<div id="main-content">
+
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+            <button id="sidebarToggle" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-list fs-5"></i>
+            </button>
+            <nav aria-label="breadcrumb" class="mb-0">
+                <ol class="breadcrumb mb-0 small">
+                    {% block breadcrumb %}
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+                    {% endblock %}
+                </ol>
+            </nav>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span class="badge bg-danger">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                Versione Beta
+            </span>
+        </div>
+    </div>
+
+    <!-- Messaggi Django -->
+    <div class="px-4 pt-3">
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+            <i class="bi bi-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}x-circle{% else %}info-circle{% endif %}-fill me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Contenuto pagina -->
+    <div class="{% block content_padding %}p-4{% endblock %}">
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Toggle sidebar
+    document.getElementById('sidebarToggle').addEventListener('click', function () {
+        document.getElementById('sidebar').classList.toggle('collapsed');
+    });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

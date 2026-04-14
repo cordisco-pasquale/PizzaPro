@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titolo }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-6 col-lg-4">
+
+        <div class="d-flex align-items-center mb-4">
+            <a href="{% url 'menu:categorie_lista' %}" class="btn btn-sm btn-outline-secondary me-3">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <h4 class="fw-bold mb-0">{{ titolo }}</h4>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.nome.label }}</label>
+                        {{ form.nome }}
+                        {% if form.nome.errors %}<div class="text-danger small mt-1">{{ form.nome.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.ordine.label }}</label>
+                        {{ form.ordine }}
+                        <div class="form-text">Ordine di visualizzazione nel menu</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.icona.label }}</label>
+                        {{ form.icona }}
+                        <div class="form-text">
+                            Classe Bootstrap Icons, es. <code>bi-grid</code>, <code>bi-pizza</code>.
+                            {% if form.instance.pk %}
+                            Anteprima: <i class="bi {{ form.instance.icona }}"></i>
+                            {% endif %}
+                        </div>
+                        {% if form.icona.errors %}<div class="text-danger small mt-1">{{ form.icona.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-check-lg me-1"></i> Salva
+                        </button>
+                        <a href="{% url 'menu:categorie_lista' %}" class="btn btn-outline-secondary">Annulla</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

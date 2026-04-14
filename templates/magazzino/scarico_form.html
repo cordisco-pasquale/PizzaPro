@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Scarico Magazzino{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item"><a href="{% url 'magazzino:ingredienti_lista' %}">Magazzino</a></li>
+<li class="breadcrumb-item active">Scarico</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-7 col-lg-5">
+
+        <div class="d-flex align-items-center mb-4">
+            <a href="{% url 'magazzino:ingredienti_lista' %}" class="btn btn-sm btn-outline-secondary me-3">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <div>
+                <h4 class="fw-bold mb-0">Scarico Magazzino</h4>
+                <small class="text-muted">Rimozione stock da: <strong>{{ ingrediente.nome }}</strong></small>
+            </div>
+        </div>
+
+        <!-- Info ingrediente -->
+        <div class="card bg-warning bg-opacity-10 border-warning border-opacity-25 mb-3">
+            <div class="card-body py-3 d-flex align-items-center gap-3">
+                <div class="stat-icon bg-warning bg-opacity-20 text-warning rounded-3 p-2">
+                    <i class="bi bi-dash-circle-fill fs-4"></i>
+                </div>
+                <div>
+                    <div class="fw-bold fs-5">{{ ingrediente.nome }}</div>
+                    <div class="text-muted small">
+                        Stock attuale:
+                        <span class="fw-semibold {% if ingrediente.sotto_livello_minimo %}text-danger{% else %}text-success{% endif %}">
+                            {{ ingrediente.quantita_disponibile }} {{ ingrediente.unita_misura }}
+                        </span>
+                        &nbsp;|&nbsp; Minimo: {{ ingrediente.livello_minimo }} {{ ingrediente.unita_misura }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if ingrediente.quantita_disponibile <= 0 %}
+        <div class="alert alert-danger">
+            <i class="bi bi-x-circle-fill me-2"></i>
+            Stock esaurito, impossibile effettuare uno scarico.
+        </div>
+        {% else %}
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            {{ form.quantita.label }}
+                            <span class="text-muted fw-normal">({{ ingrediente.unita_misura }})</span>
+                        </label>
+                        {{ form.quantita }}
+                        <small class="text-muted d-block mt-1">
+                            Massimo scaricabile: {{ ingrediente.quantita_disponibile }} {{ ingrediente.unita_misura }}
+                        </small>
+                        {% if form.quantita.errors %}
+                        <div class="text-danger small mt-1">{{ form.quantita.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">{{ form.note.label }}</label>
+                        {{ form.note }}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning text-dark">
+                            <i class="bi bi-dash-circle me-1"></i> Conferma Scarico
+                        </button>
+                        <a href="{% url 'magazzino:ingredienti_lista' %}" class="btn btn-outline-secondary">
+                            Annulla
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

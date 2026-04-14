@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Elimina Tavolo {{ tavolo.numero }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item"><a href="{% url 'tavoli:tavoli_lista' %}">Tavoli</a></li>
+<li class="breadcrumb-item active">Elimina</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-5">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body p-4 text-center">
+                <i class="bi bi-exclamation-triangle-fill text-danger fs-1 mb-3 d-block"></i>
+                <h5 class="fw-bold">Eliminare Tavolo {{ tavolo.numero }}?</h5>
+                <p class="text-muted">{{ tavolo.posti }} posti &mdash; questa azione è irreversibile.</p>
+                <form method="post" class="d-flex justify-content-center gap-2 mt-3">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i> Sì, elimina
+                    </button>
+                    <a href="{% url 'tavoli:tavoli_lista' %}" class="btn btn-outline-secondary">Annulla</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

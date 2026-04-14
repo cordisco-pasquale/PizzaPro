@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Extra Ingredienti{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item"><a href="{% url 'menu:prodotti_lista' %}">Menu</a></li>
+<li class="breadcrumb-item active">Extra ingredienti</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Extra ingredienti</h4>
+        <small class="text-muted">Aggiunte disponibili in cassa con relativo sovrapprezzo</small>
+    </div>
+    <a href="{% url 'menu:extra_aggiungi' %}" class="btn btn-danger">
+        <i class="bi bi-plus-lg me-1"></i> Nuovo extra
+    </a>
+</div>
+
+{% if extras %}
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Ingrediente</th>
+                    <th>Sovrapprezzo</th>
+                    <th>Stato</th>
+                    <th class="text-end">Azioni</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for extra in extras %}
+                <tr>
+                    <td>
+                        <span class="fw-semibold">{{ extra.ingrediente.nome }}</span>
+                        <small class="text-muted d-block">{{ extra.ingrediente.get_unita_misura_display }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-danger fw-bold px-3 py-2" style="font-size:.9rem">
+                            +€ {{ extra.prezzo_extra }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if extra.attivo %}
+                        <span class="badge bg-success">Attivo</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Disattivo</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'menu:extra_modifica' extra.pk %}" class="btn btn-sm btn-outline-primary me-1" title="Modifica">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a href="{% url 'menu:extra_elimina' extra.pk %}" class="btn btn-sm btn-outline-danger" title="Elimina">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+    <i class="bi bi-plus-circle fs-1 d-block mb-3"></i>
+    <p class="mb-3">Nessun extra configurato.</p>
+    <a href="{% url 'menu:extra_aggiungi' %}" class="btn btn-danger">
+        <i class="bi bi-plus-lg me-1"></i> Aggiungi il primo extra
+    </a>
+</div>
+{% endif %}
+{% endblock %}
